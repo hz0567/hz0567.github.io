@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Publications of Hongzheng Yang.">
+  <title>Publications | Hongzheng Yang</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23244b6e'/%3E%3Ctext x='16' y='21.5' text-anchor='middle' fill='%23f8f7f3' font-family='Georgia,serif' font-size='15'%3EHY%3C/text%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("theme");
+        if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        if (t === "dark") document.documentElement.dataset.theme = "dark";
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="index.html">Hongzheng Yang</a>
+      <div class="nav-right">
+        <nav aria-label="Main">
+          <a href="index.html">Home</a>
+          <a href="publications.html" aria-current="page">Publications</a>
+        </nav>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle dark mode" title="Toggle theme">
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h1 class="block-title page-title">Publications</h1>
+      <p class="note">
+        * denotes equal contribution.
+        Selected papers are on the <a href="index.html#publications">home page</a>.
+        See also <a href="https://scholar.google.com/citations?user=vRKUm5UAAAAJ" target="_blank" rel="noreferrer">Google Scholar</a>.
+      </p>
+
+      <h2 class="year">2026</h2>
+      <div class="pubs">
+        <article class="pub">
+          <h3>FlexRouter: Learning Complementary Model Sets for Flexible LLM Routing</h3>
+          <p class="authors">W. Wei, <strong class="me">H. Yang</strong>, T. Yang, S. Basu, H. Chen, Y. Zhao, F. Dernoncourt, R. Rossi, H. Eldardiry</p>
+          <p class="meta"><em>COLM</em> 2026 <span class="badge">Conference</span></p>
+          <p class="links">
+            <a href="https://arxiv.org/abs/2609.38585" target="_blank" rel="noreferrer">Paper</a>
+            <button type="button" class="insight-btn" aria-expanded="false" aria-controls="pub-insight-flex">Summary</button>
+          </p>
+          <div class="insight-wrap" id="pub-insight-flex">
+            <div class="insight-inner">
+              <p class="insight-body">
+                Shifts LLM routing from independent top-k accuracy to answer coverage via Determinantal Point Processes (DPPs), selecting complementary model subsets with marginal log-determinant gains to avoid shared failure modes under adaptive compute budgets.
+              </p>
+            </div>
+          </div>
+        </article>
+        <article class="pub">
+          <h3>A Lightweight Latent Upscaling Framework for Scalable Video Generation</h3>
+          <p class="authors">K. Li, L. M. Po, M. Liu, <strong class="me">H. Yang</strong>, H. Wu, W. Liu</p>
+          <p class="meta"><em>IEEE Transactions on Circuits and Systems for Video Technology</em> <span class="badge journal">Journal</span></p>
+          <p class="links"><a href="https://doi.org/10.1109/TCSVT.2026.3729798" target="_blank" rel="noreferrer">Paper</a></p>
+        </article>
+        <article class="pub">
+          <h3>Through the PRISM: Preference Representation in Intermediate States of Video Diffusion Models</h3>
+          <p class="authors">H. Wu, L. M. Po, M. Liu, K. Li, <strong class="me">H. Yang</strong>, W. Liu</p>
+          <p class="meta"><em>arXiv</em> <span class="badge preprint">Preprint</span></p>
+          <p class="links">
+            <a href="https://arxiv.org/abs/2606.20310" target="_blank" rel="noreferrer">Paper</a>
+            <button type="button" class="insight-btn" aria-expanded="false" aria-controls="pub-insight-prism">Summary</button>
+          </p>
+          <div class="insight-wrap" id="pub-insight-prism">
+            <div class="insight-inner">
+              <p class="insight-body">
+                Repurposes a frozen video diffusion transformer as its own latent reward model (21.8M-parameter head) to score human preferences directly on noisy intermediate states, enabling early-stage Best-of-N pruning at up to 10&times; lower sampling cost.
+              </p>
+            </div>
+          </div>
+        </article>
+        <article class="pub">
+          <h3>Concept Concentration for Faithful Representation Intervention</h3>
+          <p class="authors"><strong class="me">H. Yang</strong>*, Y. Chen*, Z. Qin, T. Liu, C. Xiao, K. Zhang, B. Han</p>
+          <p class="meta"><em>ICML</em> 2026 <span class="badge">Conference</span></p>
+          <p class="links">
+            <a href="https://arxiv.org/abs/2505.18672" target="_blank" rel="noreferrer">Paper</a>
+            <a href="https://github.com/tmlr-group/COCA" target="_blank" rel="noreferrer">Code</a>
+            <button type="button" class="insight-btn" aria-expanded="false" aria-controls="pub-insight-coca">Summary</button>
+          </p>
+          <div class="insight-wrap" id="pub-insight-coca">
+            <div class="insight-inner">
+              <p class="insight-body">
+                Shows faithful concept erasure is infeasible under nonlinearly entangled decision boundaries, then introduces explicit reasoning refactoring (COCA) to linearize and concentrate safety concepts into a compact subspace—making linear interventions robust to OOD jailbreaks while preserving math and coding utility.
+              </p>
+            </div>
+          </div>
+        </article>
+        <article class="pub">
+          <h3>Efficient Off-Policy RL for Video Generation via Forward-Consistent Reward Matching</h3>
+          <p class="authors"><strong class="me">H. Yang</strong>, M. Liu, H. Wu, K. Li, Y. Zhao, W. Liu</p>
+          <p class="meta"><em>NeurIPS</em> 2026 <span class="badge">Conference</span><span class="badge spot">Spotlight</span></p>
+          <p class="links">
+            <a href="https://openreview.net/forum?id=DXodGOUc4o" target="_blank" rel="noreferrer">Paper</a>
+            <button type="button" class="insight-btn" aria-expanded="false" aria-controls="pub-insight-fcrm">Summary</button>
+          </p>
+          <div class="insight-wrap" id="pub-insight-fcrm">
+            <div class="insight-inner">
+              <p class="insight-body">
+                Converts forward denoising loss into a positive loss-induced score to cast video RL alignment as one-step GFlowNet matching in clean sample space, pairing a double-sampling estimator to debias gradients and bound KL divergence to the reward-tilted target. As a unified off-policy RL framework, it applies directly to both multi-step and few-step generators.
+              </p>
+            </div>
+          </div>
+        </article>
+        <article class="pub">
+          <h3>RSTFA: Efficient Training-Free Human Preference Alignment via Rejection Sampling for Text-to-Image Diffusion Models</h3>
+          <p class="authors"><strong class="me">H. Yang</strong>, J. C. L. Li, L. Kun, W. Ma, M. Xu, Y. Zhao, L. M. Po</p>
+          <p class="meta"><em>IEEE Transactions on Image Processing</em> <span class="badge journal">Journal</span></p>
+          <p class="links">
+            <a href="https://doi.org/10.1109/TIP.2026.3684401" target="_blank" rel="noreferrer">Paper</a>
+            <button type="button" class="insight-btn" aria-expanded="false" aria-controls="pub-insight-rstfa">Summary</button>
+          </p>
+          <div class="insight-wrap" id="pub-insight-rstfa">
+            <div class="insight-inner">
+              <p class="insight-body">
+                Identifies that diffusion preference tuning exhibits superficial alignment behavior concentrated at specific stylistic denoising timesteps, and performs theoretically bias-bounded rejection sampling right at those steps to align text-to-image models training-free while preserving sample diversity.
+              </p>
+            </div>
+          </div>
+        </article>
+        <article class="pub">
+          <h3>VP-Bench: A Comprehensive Benchmark for Visual Prompting in Multimodal Large Language Models</h3>
+          <p class="authors">M. Xu, J. Chen, Y. Zhao, J. C. L. Li, Y. Qiu, Z. Du, M. Wu, P. Zhang, K. Li, <strong class="me">H. Yang</strong>, et al.</p>
+          <p class="meta"><em>AAAI</em> <span class="badge">Conference</span></p>
+        </article>
+        <article class="pub">
+          <h3>From Exploration to Exploitation: A Two-Stage Entropy RLVR Approach for Noise-Tolerant MLLM Training</h3>
+          <p class="authors">D. Xu*, <strong class="me">H. Yang</strong>*, Y. Zhao, P. Zhang, J. Chen, W. Ma, Z. Hou, M. Wu, X. Li, S. Hu, Z. Guan, J. C. L. Li, L. M. Po</p>
+          <p class="meta"><em>CVPR</em> 2026 <span class="badge">Conference</span></p>
+          <p class="links">
+            <a href="https://arxiv.org/abs/2511.07738" target="_blank" rel="noreferrer">Paper</a>
+            <button type="button" class="insight-btn" aria-expanded="false" aria-controls="pub-insight-rlvr">Summary</button>
+          </p>
+          <div class="insight-wrap" id="pub-insight-rlvr">
+            <div class="insight-inner">
+              <p class="insight-body">
+                Replaces direct entropy minimization—which overfits noisy labels and collapses GRPO's intra-group variance—with a two-stage token-level entropy schedule that maximizes entropy first to resist annotation noise, then minimizes entropy to consolidate confident multimodal reasoning.
+              </p>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <h2 class="year">2025</h2>
+      <div class="pubs">
+        <article class="pub">
+          <h3>Scaling Language Model Reliability via Determinantal Point Process Prompt Sampling</h3>
+          <p class="authors">Z. Lin, D. Zhu, <strong class="me">H. Yang</strong>, V. A. Nguyen</p>
+          <p class="meta"><em>Preprint</em> <span class="badge preprint">Preprint</span></p>
+        </article>
+        <article class="pub">
+          <h3>AesBiasBench: Evaluating Bias and Alignment in Multimodal Language Models for Personalized Image Aesthetic Assessment</h3>
+          <p class="authors">K. Li, L. M. Po, <strong class="me">H. Yang</strong>, X. Xu, K. Liu, Y. Zhao</p>
+          <p class="meta"><em>EMNLP</em> <span class="badge">Conference</span></p>
+        </article>
+        <article class="pub">
+          <h3>SEFE: Superficial and Essential Forgetting Eliminator for Multimodal Continual Instruction Tuning</h3>
+          <p class="authors">J. Chen, R. Cong, Y. Zhao, <strong class="me">H. Yang</strong>, G. Hu, H. H. S. Ip, S. Kwong</p>
+          <p class="meta"><em>ICML</em> <span class="badge">Conference</span></p>
+        </article>
+        <article class="pub">
+          <h3>Towards Fair Decentralized Benchmarking of Healthcare AI Algorithms with the Federated Tumor Segmentation Challenge</h3>
+          <p class="authors">M. Zenk, U. Baid, S. Pati, A. Linardos, B. Edwards, M. Sheller, P. Foley, et al.</p>
+          <p class="meta"><em>Nature Communications</em> <span class="badge journal">Journal</span></p>
+        </article>
+        <article class="pub">
+          <h3>Better Reasoning with Less Data: Enhancing VLMs Through Unified Modality Scoring</h3>
+          <p class="authors">M. Xu, A. Estornell, <strong class="me">H. Yang</strong>, Y. Zhao, Z. Zhu, Q. Xuan, J. Wei</p>
+          <p class="meta"><em>arXiv</em> <span class="badge preprint">Preprint</span></p>
+        </article>
+        <article class="pub">
+          <h3>Feasibility of Real-Time Artificial Intelligence-Assisted Anatomical Structure Recognition During Endoscopic Submucosal Dissection</h3>
+          <p class="authors">M. W. Scheppach, H. C. Yip, Y. Chen, <strong class="me">H. Yang</strong>, J. Cao, T. Chua, Q. Dou, et al.</p>
+          <p class="meta"><em>Endoscopy International Open</em> <span class="badge journal">Journal</span></p>
+        </article>
+      </div>
+
+      <h2 class="year">2023</h2>
+      <div class="pubs">
+        <article class="pub">
+          <h3>Uncertainty Estimation for Safety-Critical Scene Segmentation via Fine-Grained Reward Maximization</h3>
+          <p class="authors"><strong class="me">H. Yang</strong>*, C. Chen*, Y. Chen, H. C. Yip, Q. Dou</p>
+          <p class="meta"><em>NeurIPS</em> 2023 <span class="badge">Conference</span></p>
+          <p class="links">
+            <a href="https://arxiv.org/abs/2311.02719" target="_blank" rel="noreferrer">Paper</a>
+            <a href="https://github.com/med-air/FGRM" target="_blank" rel="noreferrer">Code</a>
+            <button type="button" class="insight-btn" aria-expanded="false" aria-controls="pub-insight-fgrm">Summary</button>
+          </p>
+          <div class="insight-wrap" id="pub-insight-fgrm">
+            <div class="insight-inner">
+              <p class="insight-body">
+                First RL formulation for dense uncertainty calibration—directly optimizes an uncertainty-aware reward on an evidential segmentation network with Fisher-information-weighted parameter updates, delivering calibrated confidence in a single real-time forward pass.
+              </p>
+            </div>
+          </div>
+        </article>
+        <article class="pub">
+          <h3>Intelligent Surgical Workflow Recognition for Endoscopic Submucosal Dissection with Real-Time Animal Study</h3>
+          <p class="authors">J. Cao, H. C. Yip, Y. Chen, M. Scheppach, X. Luo, <strong class="me">H. Yang</strong>, M. K. Cheng, Y. Long, et al.</p>
+          <p class="meta"><em>Nature Communications</em> <span class="badge journal">Journal</span></p>
+        </article>
+        <article class="pub">
+          <h3>IOP-FL: Inside-Outside Personalization for Federated Medical Image Segmentation</h3>
+          <p class="authors">M. Jiang, <strong class="me">H. Yang</strong>, C. Cheng, Q. Dou</p>
+          <p class="meta"><em>IEEE Transactions on Medical Imaging</em> <span class="badge journal">Journal</span></p>
+        </article>
+        <article class="pub">
+          <h3>Real Time Artificial Intelligence Assisted Endoscopic Submucosal Dissection for Identification of Correct Dissection Plane: A Pilot Animal Study</h3>
+          <p class="authors">H. C. Yip, M. Scheppach, Q. Dou, <strong class="me">H. Yang</strong>, T. Chua, Y. Chen, J. Cao, et al.</p>
+          <p class="meta"><em>Gastrointestinal Endoscopy</em> <span class="badge journal">Journal</span></p>
+        </article>
+      </div>
+
+      <h2 class="year">2022</h2>
+      <div class="pubs">
+        <article class="pub">
+          <h3>DLTTA: Dynamic Learning Rate for Test-Time Adaptation on Cross-Domain Medical Images</h3>
+          <p class="authors"><strong class="me">H. Yang</strong>, C. Chen, M. Jiang, Q. Liu, J. Cao, P. A. Heng, Q. Dou</p>
+          <p class="meta"><em>IEEE Transactions on Medical Imaging</em> <span class="badge journal">Journal</span></p>
+          <p class="links">
+            <a href="https://doi.org/10.1109/TMI.2022.3191535" target="_blank" rel="noreferrer">Paper</a>
+            <a href="https://github.com/med-air/DLTTA" target="_blank" rel="noreferrer">Code</a>
+            <button type="button" class="insight-btn" aria-expanded="false" aria-controls="pub-insight-dltta">Summary</button>
+          </p>
+          <div class="insight-wrap" id="pub-insight-dltta">
+            <div class="insight-inner">
+              <p class="insight-body">
+                Replaces fixed test-time adaptation learning rates with a memory-bank shift discrepancy estimator that scales per-image weight updates to each incoming sample's domain gap, stabilizing online adaptation across fluctuating cross-domain shifts.
+              </p>
+            </div>
+          </div>
+        </article>
+        <article class="pub">
+          <h3>Dynamic Bank Learning for Semi-Supervised Federated Image Diagnosis with Class Imbalance</h3>
+          <p class="authors">M. Jiang, <strong class="me">H. Yang</strong>, X. Li, Q. Liu, P. A. Heng, Q. Dou</p>
+          <p class="meta"><em>MICCAI</em> <span class="badge">Conference</span></p>
+        </article>
+        <article class="pub">
+          <h3>Efficient Federated Tumor Segmentation via Parameter Distance Weighted Aggregation and Client Pruning</h3>
+          <p class="authors">M. Jiang, <strong class="me">H. Yang</strong>, X. Zhang, S. Zhang, Q. Dou</p>
+          <p class="meta"><em>MICCAI BrainLes Workshop</em> <span class="badge">Workshop</span></p>
+        </article>
+      </div>
+
+      <h2 class="year">2021</h2>
+      <div class="pubs">
+        <article class="pub">
+          <h3>Federated Semi-Supervised Medical Image Classification via Inter-Client Relation Matching</h3>
+          <p class="authors">Q. Liu, <strong class="me">H. Yang</strong>, Q. Dou, P. A. Heng</p>
+          <p class="meta"><em>MICCAI</em> <span class="badge">Conference</span></p>
+        </article>
+        <article class="pub">
+          <h3>Efficient Federated Tumor Segmentation via Normalized Tensor Aggregation and Client Pruning</h3>
+          <p class="authors">Y. Yin, <strong class="me">H. Yang</strong>, Q. Liu, M. Jiang, C. Chen, Q. Dou, P. A. Heng</p>
+          <p class="meta"><em>MICCAI BrainLes Workshop</em> <span class="badge">Workshop</span></p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>&copy; 2026 Hongzheng Yang. Last updated December 2026.</p>
+    </div>
+  </footer>
+  <script src="motion.js"></script>
+</body>
+</html>
