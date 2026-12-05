@@ -60,104 +60,110 @@
     });
   }
 
-  // Borderless Level-Set Contours in Profile whitespace
+  // Full-Page Background: Architectural Dot Matrix with Subtle Elastic Potential Gathering
   (function () {
-    const host = $("profile"), cv = $("contour-field");
-    if (!host || !cv) return;
-    const ctx = cv.getContext("2d"), K = 8, M_PTS = 88, TAU = M.PI * 2;
-    let W = 360, H = 230, vis = true, t = 0, prev = performance.now();
-    let tx = 200, ty = 115, px = 200, py = 115, targetHover = 0, hover = 0;
+    const cv = D.createElement("canvas");
+    cv.id = "bg-field";
+    cv.setAttribute("aria-hidden", "true");
+    D.body.prepend(cv);
+    const ctx = cv.getContext("2d"), TAU = M.PI * 2, STEP = 26;
+    let W = innerWidth, H = innerHeight, t = 0, prev = performance.now();
+    let tx = -999, ty = -999, px = -999, py = -999, targetOn = 0, act = 0;
 
     function draw() {
-      if (W < 40 || H < 40) return;
-      const p = pal();
+      const p = pal(), sig = 115, inv2s2 = 1 / (2 * sig * sig), reach = 260;
       ctx.clearRect(0, 0, W, H);
 
-      const cx0 = W * 0.54, cy0 = H * 0.51;
-      const baseR = M.min(W * 0.41, H * 0.43);
-      const tiltAng = -0.34;
-      const cosT = M.cos(tiltAng), sinT = M.sin(tiltAng);
-      const sig = baseR * 1.05, inv2s2 = 1 / (2 * sig * sig);
-      const ph2 = 0.4 + 0.14 * M.sin(t * 0.24), ph3 = -0.7 + t * 0.15, ph4 = 1.1 - t * 0.11;
+      // Whisper-faint concentric level-set rings around active pointer in margins
+      if (act > 0.02) {
+        ctx.save();
+        [44, 88, 138].forEach((rad, i) => {
+          ctx.beginPath();
+          if (i === 2) ctx.setLineDash([3, 5]);
+          ctx.arc(px, py, rad * (1.06 - 0.08 * act), 0, TAU);
+          ctx.strokeStyle = rgba(p.a, act * (0.14 - i * 0.035));
+          ctx.lineWidth = 0.8;
+          ctx.stroke();
+        });
+        ctx.restore();
+      }
 
-      for (let k = K - 1; k >= 0; k--) {
-        const frac = (k + 0.85) / K;
-        const rk = baseR * (0.21 + 0.79 * M.pow(frac, 1.08));
-        // Progressive center drift creates realistic asymmetric slope spacing (steeper bottom-left)
-        const pullCenter = (1 - frac * 0.78) * 0.14 * hover;
-        const ckx = cx0 + (k - 2.6) * 3.1 + (px - cx0) * pullCenter;
-        const cky = cy0 - (k - 2.6) * 1.4 + (py - cy0) * pullCenter;
-        const a2 = 0.048 + 0.01 * k, a3 = 0.03 + 0.007 * k, a4 = 0.013 + 0.003 * k;
+      const ox = ((W * 0.5) % STEP + STEP) % STEP;
+      const cols = M.ceil(W / STEP) + 1, rows = M.ceil(H / STEP) + 1;
+      const baseAlpha = R.dataset.theme === "dark" ? 0.13 : 0.14;
 
-        ctx.beginPath();
-        for (let j = 0; j <= M_PTS; j++) {
-          const th = (j / M_PTS) * TAU;
-          const mod = 1 + a2 * M.cos(2 * th + ph2) + a3 * M.sin(3 * th + ph3) + a4 * M.cos(4 * th + ph4);
-          const lx = rk * 1.18 * mod * M.cos(th);
-          const ly = rk * 0.84 * mod * M.sin(th);
-          let vx = ckx + lx * cosT - ly * sinT;
-          let vy = cky + lx * sinT + ly * cosT;
-
-          if (hover > 0.005) {
-            const dx = px - vx, dy = py - vy;
-            const g = M.exp(-(dx * dx + dy * dy) * inv2s2);
-            const pull = 0.19 * g * hover;
-            vx += dx * pull;
-            vy += dy * pull;
+      // Batch unaffected lattice dots in a single fast path; render gathered dots individually
+      ctx.beginPath();
+      const gathered = [];
+      for (let r = 0; r <= rows; r++) {
+        const y0 = r * STEP + 12;
+        for (let c = -1; c <= cols; c++) {
+          const x0 = ox + c * STEP;
+          const dx = px - x0, dy = py - y0;
+          if (act > 0.01 && M.abs(dx) < reach && M.abs(dy) < reach) {
+            const d2 = dx * dx + dy * dy;
+            if (d2 < reach * reach) {
+              const g = M.exp(-d2 * inv2s2);
+              if (g > 0.025) {
+                const pull = 0.32 * g * act;
+                gathered.push(x0 + dx * pull, y0 + dy * pull, g * act);
+                continue;
+              }
+            }
           }
-          j === 0 ? ctx.moveTo(vx, vy) : ctx.lineTo(vx, vy);
+          const bx = red ? x0 : x0 + M.sin(t * 0.45 + y0 * 0.012) * 0.7;
+          const by = red ? y0 : y0 + M.cos(t * 0.38 + x0 * 0.012) * 0.7;
+          ctx.moveTo(bx + 0.95, by);
+          ctx.arc(bx, by, 0.95, 0, TAU);
         }
-        ctx.closePath();
+      }
+      ctx.fillStyle = rgba(p.m, baseAlpha);
+      ctx.fill();
 
-        // Inner contours slightly crisper; outermost fade quietly into the paper
-        const inner = 1 - k / (K - 1);
-        const accentMix = hover * (0.42 + 0.58 * inner);
-        const alpha = (0.11 + 0.12 * inner) + hover * (0.06 + 0.21 * inner);
-        ctx.strokeStyle = mix(p.m, p.a, accentMix, alpha);
-        ctx.lineWidth = 0.8 + inner * 0.22 + hover * inner * 0.2;
-        ctx.stroke();
+      for (let i = 0; i < gathered.length; i += 3) {
+        const gx = gathered[i], gy = gathered[i + 1], w = gathered[i + 2];
+        ctx.beginPath();
+        ctx.arc(gx, gy, 0.95 + w * 0.95, 0, TAU);
+        ctx.fillStyle = mix(p.m, p.a, cl(w * 1.25, 0, 1), baseAlpha + w * 0.44);
+        ctx.fill();
       }
     }
 
     function resize() {
-      const r = cv.getBoundingClientRect(), dpr = M.min(devicePixelRatio || 1, 2);
-      W = M.round(r.width); H = M.round(r.height);
-      if (W < 40 || H < 40) return;
+      const dpr = M.min(devicePixelRatio || 1, 2);
+      W = innerWidth; H = innerHeight;
       cv.width = M.round(W * dpr); cv.height = M.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      if (targetHover < 0.01) { tx = px = W * 0.54; ty = py = H * 0.51; }
       draw();
     }
 
-    host.addEventListener("pointermove", (e) => {
-      if (W < 40) return;
-      const r = cv.getBoundingClientRect();
-      const rx = e.clientX - r.left, ry = e.clientY - r.top;
-      tx = cl(rx, W * 0.12, W * 0.9);
-      ty = cl(ry, H * 0.14, H * 0.86);
-      // Wake up gently as pointer moves toward the right contour field
-      const dist = M.hypot(rx - W * 0.54, ry - H * 0.51);
-      targetHover = cl(M.exp(-(dist * dist) / (2 * 220 * 220)) * 1.15, 0, 1);
-      if (red) { px = tx; py = ty; hover = targetHover; draw(); }
-    });
+    const onMove = (e) => {
+      tx = e.clientX; ty = e.clientY;
+      if (act < 0.01) { px = tx; py = ty; }
+      targetOn = 1;
+      if (red) { px = tx; py = ty; act = 1; draw(); }
+    };
+    const onLeave = () => {
+      targetOn = 0;
+      if (red) { act = 0; draw(); }
+    };
 
-    host.addEventListener("pointerleave", () => {
-      targetHover = 0;
-      if (red) { hover = 0; draw(); }
-    });
-
-    if ("IntersectionObserver" in window) new IntersectionObserver((es) => { vis = es[0].isIntersecting; }).observe(host);
-    "ResizeObserver" in window ? new ResizeObserver(resize).observe(host) : addEventListener("resize", resize);
+    addEventListener("pointermove", onMove, { passive: true });
+    addEventListener("mousemove", onMove, { passive: true });
+    D.addEventListener("pointerleave", onLeave);
+    D.addEventListener("mouseleave", onLeave);
+    addEventListener("blur", onLeave);
+    addEventListener("resize", resize);
     redraws.push(draw);
     resize();
 
     if (!red) (function loop(now) {
       const dt = M.min(0.05, (now - prev) / 1000); prev = now;
-      if (vis && !D.hidden && W >= 40) {
+      if (!D.hidden) {
         t += dt;
-        px += (tx - px) * 0.1;
-        py += (ty - py) * 0.1;
-        hover += (targetHover - hover) * 0.055;
+        px += (tx - px) * 0.16;
+        py += (ty - py) * 0.16;
+        act += (targetOn - act) * 0.1;
         draw();
       }
       requestAnimationFrame(loop);

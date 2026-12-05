@@ -13,7 +13,8 @@
   --accent-rgb: 36, 75, 110;
   --accent-soft: rgba(36, 75, 110, 0.08);
   --accent-mid: rgba(36, 75, 110, 0.28);
-  --header-bg: rgba(248, 247, 243, 0.9);
+  --header-bg: rgba(248, 247, 243, 0.88);
+  --wash: radial-gradient(ellipse 76% 420px at 50% -40px, rgba(36, 75, 110, 0.055), transparent 72%);
   --serif: "Newsreader", Georgia, "Times New Roman", serif;
   --sans: Lato, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", sans-serif;
   --mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
@@ -34,7 +35,8 @@
   --accent-rgb: 125, 164, 204;
   --accent-soft: rgba(125, 164, 204, 0.13);
   --accent-mid: rgba(125, 164, 204, 0.34);
-  --header-bg: rgba(18, 20, 23, 0.88);
+  --header-bg: rgba(18, 20, 23, 0.86);
+  --wash: radial-gradient(ellipse 76% 440px at 50% -40px, rgba(125, 164, 204, 0.085), transparent 72%);
 }
 
 * {
@@ -46,14 +48,32 @@ html {
 }
 
 body {
+  min-height: 100vh;
   margin: 0;
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image: var(--wash);
+  background-repeat: no-repeat;
   color: var(--ink);
   font-family: var(--sans);
   font-size: 16px;
   line-height: 1.66;
   -webkit-font-smoothing: antialiased;
   transition: background-color 0.32s var(--ease), color 0.32s var(--ease);
+}
+
+#bg-field {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+main,
+.site-footer {
+  position: relative;
+  z-index: 1;
 }
 
 a {
@@ -211,29 +231,10 @@ main {
   transition: background-color 0.32s var(--ease), border-color 0.32s var(--ease);
 }
 
-/* --- Profile & Borderless Level-Set Contours --- */
+/* --- Profile --- */
 
 .profile {
-  position: relative;
-  overflow: hidden;
   padding: 36px 38px 28px;
-}
-
-.profile-main {
-  position: relative;
-  z-index: 1;
-  max-width: 31.5rem;
-}
-
-.profile-contours {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 44%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 0;
 }
 
 h1 {
@@ -888,15 +889,6 @@ hr {
     padding: 28px 24px 22px;
   }
 
-  .profile-main {
-    max-width: none;
-  }
-
-  .profile-contours {
-    width: 58%;
-    opacity: 0.42;
-  }
-
   .research-grid {
     grid-template-columns: 1fr;
     gap: 18px;
@@ -930,10 +922,6 @@ hr {
 
   .profile {
     padding: 24px 18px 20px;
-  }
-
-  .profile-contours {
-    display: none;
   }
 
   .block-head,
