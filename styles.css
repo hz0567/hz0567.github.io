@@ -571,8 +571,12 @@ hr {
   opacity: 0.34;
 }
 
+.pubs[data-filter] .pub.is-matched {
+  background: var(--surface-subtle);
+}
+
 .pubs[data-filter] .pub.is-matched::before {
-  transform: scaleY(0.65);
+  transform: scaleY(1);
 }
 
 @media (hover: hover) {

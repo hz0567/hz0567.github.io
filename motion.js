@@ -8,7 +8,7 @@
   const ss = (a, b, x) => { const t = cl((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
   const MONO = '9px ui-monospace,"SFMono-Regular",Menlo,monospace';
   const redraws = [];
-  let syncDiagram = () => {};
+  let syncDiagram = () => {}, highlightPubs = () => {};
 
   // Exact cubic-bezier(0.22, 1, 0.36, 1) matching CSS --ease.
   function ease(x) {
@@ -708,9 +708,24 @@
     syncDiagram = setMode;
     [anchors, tabs].forEach((list) => list.forEach((el) => {
       const m = el.dataset.mode;
-      el.onclick = () => setMode(m);
-      el.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") setMode(m); });
-      el.addEventListener("focus", () => setMode(m));
+      el.onclick = () => {
+        setMode(m);
+        highlightPubs(m, true);
+      };
+      el.addEventListener("pointerenter", (e) => {
+        if (e.pointerType !== "mouse") return;
+        setMode(m);
+        highlightPubs(m, false);
+      });
+      el.addEventListener("pointerleave", (e) => {
+        if (e.pointerType !== "mouse") return;
+        highlightPubs(null, false);
+      });
+      el.addEventListener("focus", () => {
+        setMode(m);
+        highlightPubs(m, false);
+      });
+      el.addEventListener("blur", () => highlightPubs(null, false));
     }));
 
     function resize() {
@@ -726,24 +741,47 @@
     if (!red) (function loop(now) { if (vis && !D.hidden) draw(now); requestAnimationFrame(loop); })(performance.now());
   })();
 
-  // Publication Summaries, Pillar Filter & Research Geometry Sync
+  // Publication Summaries, Pillar Filter & Bidirectional Research Sync
   const pubWrap = $("selected-pubs");
   const filterBtns = D.querySelectorAll(".filter-btn");
   if (pubWrap && filterBtns.length) {
-    let activeFilter = "all";
-    const applyFilter = (f) => {
-      activeFilter = f === activeFilter && f !== "all" ? "all" : f;
-      filterBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.filter === activeFilter)));
-      if (activeFilter === "all") delete pubWrap.dataset.filter;
-      else pubWrap.dataset.filter = activeFilter;
+    // lockedKey can be "all", a pillar ("rl" | "align" | "reliability"), or a specific diagram mode ("fcrm" | "rlvr")
+    let lockedKey = "all";
+    const keyToPill = (k) => (k === "fcrm" || k === "rlvr" ? "rl" : k);
+    const renderPubHighlight = (key) => {
+      const pill = keyToPill(key);
+      filterBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.filter === pill)));
+      if (key === "all") {
+        delete pubWrap.dataset.filter;
+        pubWrap.querySelectorAll(".pub").forEach((p) => { p.classList.remove("is-matched", "is-dimmed"); });
+        return;
+      }
+      pubWrap.dataset.filter = key;
+      const byDiagram = key === "fcrm" || key === "rlvr";
       pubWrap.querySelectorAll(".pub").forEach((p) => {
-        const hit = activeFilter !== "all" && p.dataset.pillar === activeFilter;
+        const hit = byDiagram ? p.dataset.diagram === key : p.dataset.pillar === key;
         p.classList.toggle("is-matched", hit);
-        p.classList.toggle("is-dimmed", activeFilter !== "all" && !hit);
+        p.classList.toggle("is-dimmed", !hit);
       });
-      if (activeFilter !== "all") syncDiagram(activeFilter === "rl" ? "fcrm" : activeFilter);
     };
-    filterBtns.forEach((b) => { b.onclick = () => applyFilter(b.dataset.filter); });
+
+    highlightPubs = (key, lock) => {
+      if (lock) {
+        lockedKey = key === lockedKey ? "all" : key;
+        renderPubHighlight(lockedKey);
+      } else {
+        renderPubHighlight(key || lockedKey);
+      }
+    };
+
+    filterBtns.forEach((b) => {
+      b.onclick = () => {
+        const f = b.dataset.filter;
+        lockedKey = f === lockedKey && f !== "all" ? "all" : f;
+        renderPubHighlight(lockedKey);
+        if (lockedKey !== "all") syncDiagram(lockedKey === "rl" ? "fcrm" : lockedKey);
+      };
+    });
   }
 
   D.querySelectorAll(".pub").forEach((pub) => {
