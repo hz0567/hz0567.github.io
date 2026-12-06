@@ -231,10 +231,30 @@ main {
   transition: background-color 0.32s var(--ease), border-color 0.32s var(--ease);
 }
 
-/* --- Profile --- */
+/* --- Profile & Borderless High-Level Thesis Canvas --- */
 
 .profile {
-  padding: 36px 38px 28px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(260px, 0.92fr);
+  gap: 24px;
+  align-items: center;
+  padding: 34px 36px 28px;
+}
+
+.profile-main {
+  min-width: 0;
+}
+
+.profile-thesis {
+  position: relative;
+  height: 204px;
+  min-width: 0;
+}
+
+.profile-thesis canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 h1 {
@@ -886,7 +906,13 @@ hr {
 
 @media (max-width: 780px) {
   .profile {
+    grid-template-columns: 1fr;
+    gap: 16px;
     padding: 28px 24px 22px;
+  }
+
+  .profile-thesis {
+    height: 148px;
   }
 
   .research-grid {

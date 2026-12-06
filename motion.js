@@ -170,22 +170,240 @@
     })(prev);
   })();
 
-  // Research Three-State Morphing Diagram
+  // Hero High-Level Thesis: Tangled Pretrained Prior -> Untangled, Aligned & Calibrated Manifold
+  (function () {
+    const host = $("profile-thesis"), cv = $("thesis-flow");
+    if (!host || !cv) return;
+    const ctx = cv.getContext("2d"), S = 44, TAU = M.PI * 2;
+    let W = 340, H = 204, vis = true, t = 0, prev = performance.now();
+    let tx = 250, ty = 98, px = 250, py = 98, targetH = 0, hov = 0;
+
+    function draw() {
+      if (W < 80 || H < 60) return;
+      const p = pal(), y0 = 14, ph = H - 34;
+      const X = (u) => u * W, Y = (v) => y0 + v * ph;
+      const pu = cl(px / W, 0.04, 0.96), pv = cl((py - y0) / ph, 0.08, 0.92);
+      ctx.clearRect(0, 0, W, H);
+
+      const spine = (u) => 0.47 + 0.022 * M.sin(u * 3.4 - t * 0.55);
+      const envHalf = (u) => {
+        const sh = ss(0.32, 0.72, u);
+        const probeBoost = hov * sh * 0.095 * M.exp(-M.pow((u - pu) / 0.14, 2)) * ss(0.36, 0.58, pu);
+        return (0.145 + 0.014 * M.sin(u * 4.5 - t * 0.4) + probeBoost) * sh;
+      };
+
+      // Subtle vertical inflection hairline at u = 0.47 (faded at ends)
+      const gInf = ctx.createLinearGradient(0, y0, 0, y0 + ph);
+      gInf.addColorStop(0, rgba(p.l, 0));
+      gInf.addColorStop(0.25, rgba(p.l, 0.75));
+      gInf.addColorStop(0.75, rgba(p.l, 0.75));
+      gInf.addColorStop(1, rgba(p.l, 0));
+      ctx.save();
+      ctx.setLineDash([2, 3.5]);
+      ctx.strokeStyle = gInf; ctx.lineWidth = 0.85;
+      ctx.beginPath(); ctx.moveTo(X(0.47), y0 + 2); ctx.lineTo(X(0.47), y0 + ph - 2); ctx.stroke();
+      ctx.restore();
+
+      // Calibrated confidence envelope on the aligned right half (faded seamlessly at both edges)
+      const gEnv = ctx.createLinearGradient(X(0.36), 0, X(1), 0);
+      gEnv.addColorStop(0, rgba(p.a, 0));
+      gEnv.addColorStop(0.28, rgba(p.a, 0.075));
+      gEnv.addColorStop(0.82, rgba(p.a, 0.08));
+      gEnv.addColorStop(1, rgba(p.a, 0));
+      const gBound = ctx.createLinearGradient(X(0.36), 0, X(1), 0);
+      gBound.addColorStop(0, rgba(p.a, 0));
+      gBound.addColorStop(0.3, rgba(p.a, 0.36 + 0.14 * hov));
+      gBound.addColorStop(0.84, rgba(p.a, 0.38 + 0.14 * hov));
+      gBound.addColorStop(1, rgba(p.a, 0));
+
+      ctx.beginPath();
+      for (let s = 0; s <= S; s++) {
+        const u = 0.36 + 0.64 * (s / S), vc = spine(u), hw = envHalf(u);
+        s === 0 ? ctx.moveTo(X(u), Y(vc - hw)) : ctx.lineTo(X(u), Y(vc - hw));
+      }
+      for (let s = S; s >= 0; s--) {
+        const u = 0.36 + 0.64 * (s / S), vc = spine(u), hw = envHalf(u);
+        ctx.lineTo(X(u), Y(vc + hw));
+      }
+      ctx.closePath();
+      ctx.fillStyle = gEnv; ctx.fill();
+
+      // Envelope upper & lower calibrated boundary hairlines
+      [-1, 1].forEach((sgn) => {
+        ctx.beginPath();
+        for (let s = 0; s <= S; s++) {
+          const u = 0.36 + 0.64 * (s / S), vc = spine(u), hw = envHalf(u);
+          s === 0 ? ctx.moveTo(X(u), Y(vc + sgn * hw)) : ctx.lineTo(X(u), Y(vc + sgn * hw));
+        }
+        ctx.strokeStyle = gBound; ctx.lineWidth = 0.85; ctx.stroke();
+      });
+
+      // Evaluate any trajectory i (0..7 aligned core strands, 8..9 noisy pruned strands)
+      const evalV = (i, u) => {
+        const sh = ss(0.24, 0.72, u);
+        const vRaw = 0.5 + 0.33 * M.sin(u * (5.6 + i * 0.42) - t * 0.4 + i * 1.37)
+          * (0.64 + 0.36 * M.cos(i * 2.15 + u * 2.3));
+        const vAlign = i < 8
+          ? spine(u) + (i - 3.5) * 0.031
+          : (i === 8 ? 0.12 - 0.04 * u : 0.88 + 0.04 * u);
+        let v = lr(vRaw, vAlign, sh);
+
+        // Smooth C-infinity perturbation: raw side disperses fluidly, aligned side parts gently inside calibrated envelope
+        if (hov > 0.005) {
+          const du = u - pu, dv = v - pv;
+          const g = M.exp(-(du * du) / (2 * 0.13 * 0.13) - (dv * dv) / (2 * 0.24 * 0.24));
+          const smoothDir = M.tanh(dv / 0.065);
+          const rawScatter = (1 - sh) * 0.145 * smoothDir * g * hov;
+          const shapedFlex = sh * (i < 8 ? 0.042 : 0.09) * smoothDir * g * hov;
+          v += rawScatter + shapedFlex;
+        }
+        return cl(v, 0.05, 0.95);
+      };
+
+      // Horizontal gradient fading smoothly into paper on both sides (zero hard edges)
+      const mkGrad = (aLeft, aRight, isOutlier) => {
+        const g = ctx.createLinearGradient(0, 0, W, 0);
+        g.addColorStop(0, rgba(p.m, 0));
+        g.addColorStop(0.12, rgba(p.m, aLeft));
+        g.addColorStop(0.42, rgba(p.m, aLeft * 0.95));
+        if (isOutlier) {
+          g.addColorStop(0.68, rgba(p.m, 0));
+          g.addColorStop(1, rgba(p.m, 0));
+        } else {
+          g.addColorStop(0.64, rgba(p.a, aRight));
+          g.addColorStop(0.88, rgba(p.a, aRight));
+          g.addColorStop(1, rgba(p.a, 0));
+        }
+        return g;
+      };
+
+      const gOut = mkGrad(0.24, 0, true);
+      const gCore = mkGrad(0.28, 0.56, false);
+      const gLead = mkGrad(0.36, 0.86, false);
+
+      // Draw 2 errant noisy strands (pruned/damped out in shaping zone)
+      ctx.save();
+      ctx.setLineDash([2.5, 3.5]);
+      for (let i = 8; i < 10; i++) {
+        ctx.beginPath();
+        for (let s = 0; s <= S; s++) {
+          const u = s / S, v = evalV(i, u);
+          s === 0 ? ctx.moveTo(X(u), Y(v)) : ctx.lineTo(X(u), Y(v));
+        }
+        ctx.strokeStyle = gOut; ctx.lineWidth = 0.8; ctx.stroke();
+      }
+      ctx.restore();
+
+      // Draw 8 core strands smoothly unbraiding & aligning
+      for (let i = 0; i < 8; i++) {
+        const lead = i === 3 || i === 4;
+        ctx.beginPath();
+        for (let s = 0; s <= S; s++) {
+          const u = s / S, v = evalV(i, u);
+          s === 0 ? ctx.moveTo(X(u), Y(v)) : ctx.lineTo(X(u), Y(v));
+        }
+        ctx.strokeStyle = lead ? gLead : gCore;
+        ctx.lineWidth = lead ? 1.25 : 0.88;
+        ctx.stroke();
+      }
+
+      // Gliding sample nodes morphing from hollow gray (raw) -> solid indigo (aligned)
+      for (let i = 0; i < 8; i++) {
+        const u = red ? (0.18 + (i % 4) * 0.21) : ((t * 0.1 + i * 0.183) % 1);
+        const edgeFade = M.sin(M.PI * u);
+        if (edgeFade < 0.05) continue;
+        const v = evalV(i, u), sh = ss(0.32, 0.62, u);
+        ctx.beginPath();
+        ctx.arc(X(u), Y(v), 1.85, 0, TAU);
+        if (sh < 0.5) {
+          ctx.strokeStyle = rgba(p.m, 0.58 * edgeFade);
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = mix(p.m, p.a, sh, (0.45 + 0.45 * sh) * edgeFade);
+          ctx.fill();
+        }
+      }
+
+      // Subtle perturbation probe marker when hovering
+      if (hov > 0.03) {
+        ctx.save();
+        ctx.setLineDash([2, 3]);
+        ctx.strokeStyle = rgba(p.a, hov * 0.34); ctx.lineWidth = 0.85;
+        ctx.beginPath(); ctx.arc(px, py, 13, 0, TAU); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = rgba(p.a, hov * 0.72);
+        ctx.beginPath(); ctx.arc(px, py, 1.9, 0, TAU); ctx.fill();
+        ctx.restore();
+      }
+
+      // Minimal phase marginalia (zero equations, zero box)
+      ctx.font = MONO;
+      ctx.fillStyle = rgba(p.m, 0.72);
+      ctx.fillText("pretrained", 4, H - 5);
+      ctx.fillStyle = rgba(p.a, 0.86);
+      ctx.fillText("aligned · calibrated", W - 110, H - 5);
+    }
+
+    function resize() {
+      const r = host.getBoundingClientRect(), dpr = M.min(devicePixelRatio || 1, 2);
+      W = M.round(r.width); H = M.round(r.height);
+      if (W < 80 || H < 60) return;
+      cv.width = M.round(W * dpr); cv.height = M.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw();
+    }
+
+    const onMove = (e) => {
+      const r = host.getBoundingClientRect();
+      tx = cl(e.clientX - r.left, 8, W - 8); ty = cl(e.clientY - r.top, 8, H - 16);
+      if (hov < 0.01) { px = tx; py = ty; }
+      targetH = 1;
+      if (red) { px = tx; py = ty; hov = 1; draw(); }
+    };
+    const onLeave = () => { targetH = 0; if (red) { hov = 0; draw(); } };
+
+    host.addEventListener("pointermove", onMove);
+    host.addEventListener("mousemove", onMove);
+    host.addEventListener("pointerleave", onLeave);
+    host.addEventListener("mouseleave", onLeave);
+    if ("IntersectionObserver" in window) new IntersectionObserver((es) => { vis = es[0].isIntersecting; }).observe(host);
+    "ResizeObserver" in window ? new ResizeObserver(resize).observe(host) : addEventListener("resize", resize);
+    redraws.push(draw);
+    resize();
+
+    if (!red) (function loop(now) {
+      const dt = M.min(0.05, (now - prev) / 1000); prev = now;
+      if (vis && !D.hidden && W >= 80) {
+        t += dt;
+        px += (tx - px) * 0.16;
+        py += (ty - py) * 0.16;
+        hov += (targetH - hov) * 0.1;
+        draw();
+      }
+      requestAnimationFrame(loop);
+    })(prev);
+  })();
+
+  // Research Four-State Morphing Diagram (FCRM · RLVR · COCA · Reliability)
   (function () {
     const cv = $("research-diagram");
     if (!cv) return;
     const ctx = cv.getContext("2d"), tag = $("diagram-tag"), cap = $("diagram-caption");
     const anchors = D.querySelectorAll(".topic-anchor"), tabs = D.querySelectorAll(".diagram-tab");
     const META = {
-      rl: ["01 · reward dynamics", "Entropy exploration escaping label noise toward a high-reward mode (RLVR & FCRM)."],
-      align: ["02 · representation geometry", "Reasoning refactoring linearizes concepts for faithful −v_c intervention (COCA)."],
-      reliability: ["03 · test-time behavior", "Uncertainty ±σ(x) & dynamic step η(x) calibrate under shift (FGRM & DLTTA)."]
+      fcrm: ["01 · off-policy matching", "Forward double-sampling (ε₁,ε₂) on clean x₀ for one-step GFlowNet matching (FCRM)."],
+      rlvr: ["02 · entropy dynamics", "Two-stage token entropy (H↑→H↓) resists noisy labels and consolidates reasoning (RLVR)."],
+      align: ["03 · concept geometry", "Reasoning refactoring linearizes concepts for faithful −v_c intervention (COCA)."],
+      reliability: ["04 · test-time reliability", "Uncertainty ±σ(x) & dynamic step η(x) calibrate under shift (FGRM & DLTTA)."]
     };
 
-    const NC = 12, NS = 32, CS = NS * 2 + 4, NP = 32, PO = NC * CS, WO = PO + NP * 6, LEN = WO + 3;
+    const NC = 12, NS = 32, CS = NS * 2 + 4, NP = 32, PO = NC * CS, WO = PO + NP * 6, LEN = WO + 4;
     const cur = new Float32Array(LEN), from = new Float32Array(LEN), dst = new Float32Array(LEN);
-    let mode = "rl", mStart = -9999, sStart = performance.now(), W = 280, H = 180, vis = true;
-    let auxC = 0, auxUT = 0.72, auxST = 0.14;
+    let mode = "fcrm", mStart = -9999, sStart = performance.now(), W = 280, H = 180, vis = true;
+    let auxM = 0, auxC = 0, auxUT = 0.72, auxST = 0.14;
+    const uFcrmR = (v) => 0.65 + 0.27 * M.exp(-M.pow((v - 0.34) / 0.16, 2)) + 0.12 * M.exp(-M.pow((v - 0.72) / 0.13, 2));
+    const uFcrm0 = (v) => 0.65 + 0.17 * M.exp(-M.pow((v - 0.58) / 0.25, 2));
     const vPred = (u) => 0.52 - 0.11 * M.sin(4.6 * u - 0.35) - 0.05 * M.cos(2.8 * u);
     const sigOut = (u, uT) => {
       const ts = ss(0.32, 0.9, uT);
@@ -193,8 +411,98 @@
     };
 
     function evalMode(m, t, lt, out) {
-      out[WO] = m === "rl" ? 1 : 0; out[WO + 1] = m === "align" ? 1 : 0; out[WO + 2] = m === "reliability" ? 1 : 0;
-      if (m === "rl") {
+      out[WO] = m === "fcrm" ? 1 : 0;
+      out[WO + 1] = m === "rlvr" ? 1 : 0;
+      out[WO + 2] = m === "align" ? 1 : 0;
+      out[WO + 3] = m === "reliability" ? 1 : 0;
+
+      if (m === "fcrm") {
+        // One-step forward-consistent GFlowNet matching on off-policy clean samples x0
+        let mc = 0.82;
+        if (!red) {
+          const q = lt % 5.8;
+          mc = q < 0.5 ? 0 : q < 2.0 ? ease((q - 0.5) / 1.5) : q < 4.4 ? 1 : q < 5.3 ? 1 - ease((q - 4.4) / 0.9) : 0;
+        }
+        auxM = mc;
+        const vStar = red ? 0.38 : 0.48 + 0.22 * M.sin(lt * 0.95);
+        const probeF = red ? 0.52 : ((lt * 0.62) % 1);
+        const resV = [0.26, 0.42, 0.58, 0.74];
+
+        for (let i = 0; i < NC; i++) {
+          const o = i * CS;
+          if (i < 2) {
+            // Twin independent forward noise probes (eps1 upper, eps2 lower) from clean x0 -> flow match
+            const dir = i === 0 ? -1 : 1;
+            for (let s = 0; s < NS; s++) {
+              const f = s / (NS - 1);
+              out[o + s * 2] = lr(0.2, 0.65, f);
+              out[o + s * 2 + 1] = cl(vStar + dir * 0.145 * M.sin(M.PI * f), 0.08, 0.92);
+            }
+            out[o + 64] = 0.85; out[o + 65] = 0.95; out[o + 66] = 1.15; out[o + 67] = 0;
+          } else if (i < 6) {
+            // Subtle background forward probes from other off-policy clean samples
+            const bv = resV[i - 2], dir = i % 2 ? 1 : -1;
+            for (let s = 0; s < NS; s++) {
+              const f = s / (NS - 1);
+              out[o + s * 2] = lr(0.2, 0.65, f);
+              out[o + s * 2 + 1] = cl(bv + dir * 0.07 * M.sin(M.PI * f), 0.08, 0.92);
+            }
+            out[o + 64] = 0.17; out[o + 65] = 0.3; out[o + 66] = 0.75; out[o + 67] = 0;
+          } else if (i === 6 || i === 7) {
+            // Curve 6: dashed target reward flow R(x0); Curve 7: solid forward loss-induced flow F_theta(x0)
+            for (let s = 0; s < NS; s++) {
+              const v = 0.08 + 0.84 * (s / (NS - 1));
+              const uR = uFcrmR(v), uF = lr(uFcrm0(v), uR, mc);
+              out[o + s * 2] = i === 6 ? uR : uF;
+              out[o + s * 2 + 1] = v;
+            }
+            out[o + 64] = i === 6 ? 0.68 : 0.92; out[o + 65] = i === 6 ? 0.2 : 1;
+            out[o + 66] = i === 6 ? 1.05 : 1.55; out[o + 67] = i === 6 ? 1 : 0;
+          } else {
+            // Curves 8..11: pointwise matching residual bars Delta(x0) shrinking to 0 as F_theta -> R
+            const rv = resV[i - 8], uR = uFcrmR(rv), uF = lr(uFcrm0(rv), uR, mc);
+            for (let s = 0; s < NS; s++) {
+              const f = s / (NS - 1);
+              out[o + s * 2] = lr(uF, uR, f);
+              out[o + s * 2 + 1] = rv;
+            }
+            out[o + 64] = (1 - mc) * 0.75; out[o + 65] = 0.9; out[o + 66] = 1.1; out[o + 67] = 0;
+          }
+        }
+
+        for (let k = 0; k < NP; k++) {
+          const p = PO + k * 6;
+          if (k < 14) {
+            // Off-policy clean sample pool x0 (organic online / replay / offline scatter)
+            const v = 0.13 + (k / 13) * 0.74;
+            const u = 0.055 + 0.12 * (0.5 + 0.48 * M.sin(k * 2.75 + 0.6));
+            out[p] = u; out[p + 1] = v; out[p + 2] = 1.85;
+            out[p + 3] = 0.62; out[p + 4] = k % 3 === 0 ? 0.9 : 0.15; out[p + 5] = k % 3 === 1 ? 1 : 0;
+          } else if (k === 14) {
+            // Active clean sample x0 being evaluated
+            out[p] = 0.2; out[p + 1] = vStar; out[p + 2] = 2.9; out[p + 3] = 1; out[p + 4] = 1; out[p + 5] = 0;
+          } else if (k === 15 || k === 16) {
+            // Paired double-sampling probes eps1, eps2 gliding along curves 0 and 1
+            const ci = k - 15, pos = probeF * (NS - 1), i0 = M.floor(pos), i1 = M.min(NS - 1, i0 + 1), fr = pos - i0, co = ci * CS;
+            out[p] = lr(out[co + i0 * 2], out[co + i1 * 2], fr);
+            out[p + 1] = lr(out[co + i0 * 2 + 1], out[co + i1 * 2 + 1], fr);
+            out[p + 2] = 2.25; out[p + 3] = 0.95 * M.sin(M.PI * probeF); out[p + 4] = 1; out[p + 5] = 0;
+          } else if (k < 21) {
+            // 4 target markers on R(x0)
+            const rv = resV[k - 17];
+            out[p] = uFcrmR(rv); out[p + 1] = rv; out[p + 2] = 1.9; out[p + 3] = 0.62; out[p + 4] = 0.35; out[p + 5] = 1;
+          } else if (k < 25) {
+            // 4 matching points on F_theta(x0) converging onto target markers
+            const rv = resV[k - 21], uR = uFcrmR(rv);
+            out[p] = lr(uFcrm0(rv), uR, mc); out[p + 1] = rv; out[p + 2] = 2.15; out[p + 3] = 0.9; out[p + 4] = 1; out[p + 5] = 0;
+          } else {
+            // Clean samples settling into the matched density profile
+            const j = k - 25, v = 0.2 + (j / 6) * 0.56, uR = uFcrmR(v), uF = lr(uFcrm0(v), uR, mc);
+            out[p] = lr(0.67, uF - 0.015, 0.35 + ((j * 29) % 7) / 11);
+            out[p + 1] = v; out[p + 2] = 1.5; out[p + 3] = 0.42; out[p + 4] = 0.85; out[p + 5] = 0;
+          }
+        }
+      } else if (m === "rlvr") {
         const qs = [-0.98, -0.74, -0.5, -0.26, 0, 0.22, 0.44, 0.64, -0.12, 0.56, 0.8, 1];
         for (let i = 0; i < NC; i++) {
           const o = i * CS, good = i < 9, vE = good ? 0.24 + (i - 4) * 0.011 : 0.72 + (i - 9) * 0.095;
@@ -295,7 +603,35 @@
       ctx.beginPath(); ctx.moveTo(x0, y0 + ph); ctx.lineTo(x0 + pw, y0 + ph); ctx.stroke();
       ctx.font = MONO;
 
-      const w0 = cur[WO], w1 = cur[WO + 1], w2 = cur[WO + 2];
+      const wF = cur[WO], w0 = cur[WO + 1], w1 = cur[WO + 2], w2 = cur[WO + 3];
+      if (wF > 0.02) {
+        ctx.save();
+        // Clean sample boundary (u=0.20) & one-step matching boundary (u=0.65)
+        ctx.strokeStyle = rgba(p.l, 0.9 * wF); ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.moveTo(X(0.2), y0 + 4); ctx.lineTo(X(0.2), y0 + ph);
+        ctx.moveTo(X(0.65), y0 + 4); ctx.lineTo(X(0.65), y0 + ph);
+        ctx.stroke();
+
+        // Translucent fill under learned forward loss-induced flow F_theta (curve 7)
+        const c7 = 7 * CS;
+        ctx.beginPath();
+        ctx.moveTo(X(0.65), Y(cur[c7 + 1]));
+        for (let s = 0; s < NS; s++) ctx.lineTo(X(cur[c7 + s * 2]), Y(cur[c7 + s * 2 + 1]));
+        ctx.lineTo(X(0.65), Y(cur[c7 + (NS - 1) * 2 + 1]));
+        ctx.closePath();
+        ctx.fillStyle = rgba(p.a, 0.11 * wF); ctx.fill();
+
+        ctx.fillStyle = rgba(p.m, 0.85 * wF);
+        ctx.fillText("clean x₀", x0 + 2, 13);
+        ctx.fillText("off-policy", x0 + 2, H - 7);
+        ctx.fillStyle = rgba(p.a, 0.92 * wF);
+        ctx.fillText("ε₁,ε₂ probe", X(0.3), 13);
+        ctx.fillText(auxM > 0.78 ? "F_θ = R" : "F_θ ⇄ R", X(0.73), 13);
+        ctx.fillStyle = rgba(p.m, 0.85 * wF);
+        ctx.fillText("1-step match", x0 + pw - 64, H - 7);
+        ctx.restore();
+      }
       if (w0 > 0.02) {
         ctx.save(); ctx.setLineDash([2.5, 3.5]); ctx.strokeStyle = rgba(p.l, 0.9 * w0);
         ctx.beginPath(); ctx.moveTo(X(0.47), y0 + 2); ctx.lineTo(X(0.47), y0 + ph); ctx.stroke(); ctx.setLineDash([]);
@@ -319,7 +655,6 @@
         if (auxC > 0.55) {
           const al = cl((auxC - 0.55) / 0.45, 0, 1) * w1;
           ctx.fillStyle = rgba(p.a, 0.88 * al); ctx.fillText("h(z)=0", X(0.62), Y(0.88));
-          // Linear concept intervention steering vector -v_c across hyperplane
           const ax1 = X(0.60), ay1 = Y(0.24), ax2 = X(0.41), ay2 = Y(0.38);
           ctx.strokeStyle = rgba(p.a, 0.78 * al); ctx.lineWidth = 1.1;
           ctx.beginPath(); ctx.moveTo(ax1, ay1); ctx.lineTo(ax2, ay2);
@@ -336,7 +671,6 @@
         const vp = vPred(auxUT), tx = X(auxUT), y1 = Y(cl(vp - auxST, 0.04, 0.96)), y2 = Y(cl(vp + auxST, 0.04, 0.96));
         ctx.strokeStyle = rgba(p.a, 0.72 * w2); ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(tx, y1); ctx.lineTo(tx, y2); ctx.moveTo(tx - 3, y1); ctx.lineTo(tx + 3, y1); ctx.moveTo(tx - 3, y2); ctx.lineTo(tx + 3, y2); ctx.stroke();
-        // Live DLTTA dynamic learning rate bar eta(x) scaled by shift
         const sh = ss(0.3, 0.9, auxUT);
         ctx.fillStyle = rgba(p.m, 0.85 * w2); ctx.fillText("η(x)", x0 + 2, 13);
         ctx.fillStyle = rgba(p.l, 0.9 * w2); ctx.fillRect(x0 + 27, 7.5, 28, 3.5);
@@ -385,14 +719,14 @@
       cv.width = M.round(W * dpr); cv.height = M.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); draw(performance.now());
     }
 
-    evalMode("rl", 0, 0, from); cur.set(from);
+    evalMode("fcrm", 0, 0, from); cur.set(from);
     if ("IntersectionObserver" in window) new IntersectionObserver((es) => { vis = es[0].isIntersecting; }).observe(cv);
     "ResizeObserver" in window ? new ResizeObserver(resize).observe(cv.parentElement) : addEventListener("resize", resize);
     redraws.push(() => draw(performance.now())); resize();
     if (!red) (function loop(now) { if (vis && !D.hidden) draw(now); requestAnimationFrame(loop); })(performance.now());
   })();
 
-  // Layer 3: Publication Insights, Pillar Filter & Research Geometry Sync
+  // Publication Summaries, Pillar Filter & Research Geometry Sync
   const pubWrap = $("selected-pubs");
   const filterBtns = D.querySelectorAll(".filter-btn");
   if (pubWrap && filterBtns.length) {
@@ -407,14 +741,14 @@
         p.classList.toggle("is-matched", hit);
         p.classList.toggle("is-dimmed", activeFilter !== "all" && !hit);
       });
-      if (activeFilter !== "all") syncDiagram(activeFilter);
+      if (activeFilter !== "all") syncDiagram(activeFilter === "rl" ? "fcrm" : activeFilter);
     };
     filterBtns.forEach((b) => { b.onclick = () => applyFilter(b.dataset.filter); });
   }
 
   D.querySelectorAll(".pub").forEach((pub) => {
-    const btn = pub.querySelector(".insight-btn"), pillar = pub.dataset.pillar;
-    if (pillar) pub.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") syncDiagram(pillar); });
+    const btn = pub.querySelector(".insight-btn"), diag = pub.dataset.diagram || pub.dataset.pillar;
+    if (diag) pub.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") syncDiagram(diag); });
     if (!btn) return;
     let pin = false, tm = 0;
     const set = (o) => { pub.classList.toggle("is-open", o); btn.setAttribute("aria-expanded", String(o)); };

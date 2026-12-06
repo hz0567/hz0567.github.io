@@ -38,28 +38,33 @@
   </header>
 
   <main id="top">
-    <!-- Profile -->
+    <!-- Profile + High-Level Thesis Animation (Pretrained -> Aligned & Calibrated) -->
     <section class="card profile" id="profile">
-      <h1>Hongzheng Yang</h1>
-      <p class="role">Ph.D. student, The Chinese University of Hong Kong</p>
-      <p class="bio">
-        I am a Ph.D. student at The Chinese University of Hong Kong.
-        Previously, I received my bachelor's degree from Beihang University.
-      </p>
-      <hr>
-      <p class="contacts">
-        <a href="mailto:hzyang05@gmail.com">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4V6zm8 6 8-5H4l8 5z"/></svg>
-          <span class="email">hzyang05[at]gmail.com</span>
-        </a>
-        <a href="https://scholar.google.com/citations?user=vRKUm5UAAAAJ" target="_blank" rel="noreferrer">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 8l10 5 8-4v6h2V8L12 3zm-6 9.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-3.5l-6 3-6-3z"/></svg>
-          Google Scholar
-        </a>
-      </p>
+      <div class="profile-main">
+        <h1>Hongzheng Yang</h1>
+        <p class="role">Ph.D. student, The Chinese University of Hong Kong</p>
+        <p class="bio">
+          I am a Ph.D. student at The Chinese University of Hong Kong.
+          Previously, I received my bachelor's degree from Beihang University.
+        </p>
+        <hr>
+        <p class="contacts">
+          <a href="mailto:hzyang05@gmail.com">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4V6zm8 6 8-5H4l8 5z"/></svg>
+            <span class="email">hzyang05[at]gmail.com</span>
+          </a>
+          <a href="https://scholar.google.com/citations?user=vRKUm5UAAAAJ" target="_blank" rel="noreferrer">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 8l10 5 8-4v6h2V8L12 3zm-6 9.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-3.5l-6 3-6-3z"/></svg>
+            Google Scholar
+          </a>
+        </p>
+      </div>
+      <div class="profile-thesis" id="profile-thesis" aria-hidden="true">
+        <canvas id="thesis-flow"></canvas>
+      </div>
     </section>
 
-    <!-- Research narrative coupled to three-state morphing mathematical figure -->
+    <!-- Research narrative coupled to four-state morphing mathematical figure -->
     <section class="card" id="research">
       <h2 class="block-title">Research</h2>
       <div class="research-grid">
@@ -67,9 +72,9 @@
           <p>
             I study how to turn pretrained foundation models into controllable, aligned, and reliable systems
             by shaping their reward dynamics, representation geometry, and test-time behavior.
-            My current research focuses on
-            <button type="button" class="topic-anchor" data-mode="rl" aria-pressed="true">RL post-training</button>
-            (off-policy reward matching for video and world models, noise-tolerant RLVR),
+            My current research focuses on RL post-training (<button type="button" class="topic-anchor" data-mode="fcrm" aria-pressed="true">off-policy reward matching</button>
+            for video and world models,
+            <button type="button" class="topic-anchor" data-mode="rlvr" aria-pressed="false">noise-tolerant RLVR</button>),
             <button type="button" class="topic-anchor" data-mode="align" aria-pressed="false">alignment and control</button>
             (faithful concept intervention, training-free preference alignment),
             and
@@ -80,24 +85,25 @@
 
         <figure class="diagram-frame" aria-label="Interactive research metaphor diagram">
           <div class="diagram-head">
-            <span class="diagram-tag" id="diagram-tag">01 · reward dynamics</span>
+            <span class="diagram-tag" id="diagram-tag">01 · off-policy matching</span>
             <div class="diagram-tabs" role="tablist" aria-label="Research themes">
-              <button type="button" class="diagram-tab" role="tab" data-mode="rl" aria-selected="true" aria-label="RL post-training">1</button>
-              <button type="button" class="diagram-tab" role="tab" data-mode="align" aria-selected="false" aria-label="Alignment and control">2</button>
-              <button type="button" class="diagram-tab" role="tab" data-mode="reliability" aria-selected="false" aria-label="Model reliability">3</button>
+              <button type="button" class="diagram-tab" role="tab" data-mode="fcrm" aria-selected="true" aria-label="Off-policy reward matching (FCRM)">1</button>
+              <button type="button" class="diagram-tab" role="tab" data-mode="rlvr" aria-selected="false" aria-label="Noise-tolerant RLVR">2</button>
+              <button type="button" class="diagram-tab" role="tab" data-mode="align" aria-selected="false" aria-label="Alignment and control (COCA)">3</button>
+              <button type="button" class="diagram-tab" role="tab" data-mode="reliability" aria-selected="false" aria-label="Model reliability (FGRM & DLTTA)">4</button>
             </div>
           </div>
           <div class="diagram-canvas-wrap">
             <canvas id="research-diagram" width="280" height="180" aria-hidden="true"></canvas>
           </div>
           <figcaption class="diagram-caption" id="diagram-caption">
-            Entropy exploration escaping label noise toward a high-reward mode (RLVR &amp; FCRM).
+            Forward double-sampling (ε₁,ε₂) on clean x₀ for one-step GFlowNet matching (FCRM).
           </figcaption>
         </figure>
       </div>
     </section>
 
-    <!-- Layer 3: Selected Publications directly beneath Research, coupled by pillar -->
+    <!-- Selected Publications directly beneath Research, coupled by pillar -->
     <section class="card" id="publications">
       <div class="block-head">
         <h2 class="block-title">
@@ -106,17 +112,17 @@
         </h2>
         <div class="pub-filters" role="group" aria-label="Filter publications by research theme">
           <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">all</button>
-          <button type="button" class="filter-btn" data-filter="rl" aria-pressed="false">01 reward</button>
-          <button type="button" class="filter-btn" data-filter="align" aria-pressed="false">02 geometry</button>
+          <button type="button" class="filter-btn" data-filter="rl" aria-pressed="false">01 post-training</button>
+          <button type="button" class="filter-btn" data-filter="align" aria-pressed="false">02 alignment</button>
           <button type="button" class="filter-btn" data-filter="reliability" aria-pressed="false">03 reliability</button>
         </div>
       </div>
       <p class="note">* denotes equal contribution.</p>
       <div class="pubs" id="selected-pubs">
-        <article class="pub" data-pillar="rl">
+        <article class="pub" data-pillar="rl" data-diagram="fcrm">
           <div class="pub-top">
             <h3>Efficient Off-Policy RL for Video Generation via Forward-Consistent Reward Matching</h3>
-            <span class="pillar-code">01 · reward</span>
+            <span class="pillar-code">01 · post-training</span>
           </div>
           <p class="authors"><strong class="me">H. Yang</strong>, M. Liu, H. Wu, K. Li, Y. Zhao, W. Liu</p>
           <p class="meta"><em>NeurIPS</em> 2026 <span class="badge">Conference</span><span class="badge spot">Spotlight</span></p>
@@ -134,10 +140,10 @@
           </div>
         </article>
 
-        <article class="pub" data-pillar="align">
+        <article class="pub" data-pillar="align" data-diagram="align">
           <div class="pub-top">
             <h3>Concept Concentration for Faithful Representation Intervention</h3>
-            <span class="pillar-code">02 · geometry</span>
+            <span class="pillar-code">02 · alignment</span>
           </div>
           <p class="authors"><strong class="me">H. Yang</strong>*, Y. Chen*, Z. Qin, T. Liu, C. Xiao, K. Zhang, B. Han</p>
           <p class="meta"><em>ICML</em> 2026 <span class="badge">Conference</span></p>
@@ -156,10 +162,10 @@
           </div>
         </article>
 
-        <article class="pub" data-pillar="align">
+        <article class="pub" data-pillar="align" data-diagram="align">
           <div class="pub-top">
             <h3>RSTFA: Efficient Training-Free Human Preference Alignment via Rejection Sampling for Text-to-Image Diffusion Models</h3>
-            <span class="pillar-code">02 · geometry</span>
+            <span class="pillar-code">02 · alignment</span>
           </div>
           <p class="authors"><strong class="me">H. Yang</strong>, J. C. L. Li, L. Kun, W. Ma, M. Xu, Y. Zhao, L. M. Po</p>
           <p class="meta"><em>IEEE Transactions on Image Processing</em> 2026 <span class="badge journal">Journal</span></p>
@@ -176,10 +182,10 @@
           </div>
         </article>
 
-        <article class="pub" data-pillar="rl">
+        <article class="pub" data-pillar="rl" data-diagram="rlvr">
           <div class="pub-top">
             <h3>From Exploration to Exploitation: A Two-Stage Entropy RLVR Approach for Noise-Tolerant MLLM Training</h3>
-            <span class="pillar-code">01 · reward</span>
+            <span class="pillar-code">01 · post-training</span>
           </div>
           <p class="authors">D. Xu*, <strong class="me">H. Yang</strong>*, Y. Zhao, P. Zhang, J. Chen, W. Ma, Z. Hou, M. Wu, X. Li, S. Hu, Z. Guan, J. C. L. Li, L. M. Po</p>
           <p class="meta"><em>CVPR</em> 2026 <span class="badge">Conference</span></p>
@@ -196,7 +202,7 @@
           </div>
         </article>
 
-        <article class="pub" data-pillar="reliability">
+        <article class="pub" data-pillar="reliability" data-diagram="reliability">
           <div class="pub-top">
             <h3>Uncertainty Estimation for Safety-Critical Scene Segmentation via Fine-Grained Reward Maximization</h3>
             <span class="pillar-code">03 · reliability</span>
@@ -217,7 +223,7 @@
           </div>
         </article>
 
-        <article class="pub" data-pillar="reliability">
+        <article class="pub" data-pillar="reliability" data-diagram="reliability">
           <div class="pub-top">
             <h3>DLTTA: Dynamic Learning Rate for Test-Time Adaptation on Cross-Domain Medical Images</h3>
             <span class="pillar-code">03 · reliability</span>
